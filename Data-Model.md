@@ -6,36 +6,64 @@ The data provided comes from a FHIR server and put into a collection bundle alon
 
 Here is an example of the format of the FHIR Bundle that is provided to the service for creation of the clinical trial matching API request. 
 
- - Bundle
-	 - type: "collection"
-	 - entry
-		 - resource
-			 - resourceType: "Parameters"
-			 - parameter
-				 - name: "zipCode"
-				 - valueString: *zipcode*
-			 - parameter
-				 - name: "travelRadius"
-				 - valueString: *travelRadius*
-			 - parameter
-				 - name: "phase"
-				 - valueString: *phase*
-			 - parameter
-				 - name: "recruitmentStatus"
-				 - valueString: *recruitmentStatus*
-	 - entry
-		 - resource
-			 - resourceType: "Patient"
-	 - entry
-		 - resource
-			 - resourceType: "Condition"
-	 - entry
-		 - resource
-			 - resourceType: "Immunization"
-	 - entry
-		 - resource
-			 - resourceType: "Encounter"
-
+```json
+ {
+	 "resourceType": "Bundle",
+	 "type": "collection",
+	 "entry": [
+		 {
+			 "resource": {
+				 "resourceType": "Parameters",
+				 "parameter": [
+					{
+						"name": "zipCode",
+						"valueString": *zipcode*
+					},
+					{
+						 "name": "travelRadius",
+						 "valueString": *travelRadius*
+					},
+					{
+						 "name": "phase",
+						 "valueString": *phase*
+					},
+					{
+						 "name": "recruitmentStatus",
+						 "valueString": *recruitmentStatus*
+					}
+				]
+			}
+		},
+		{
+			"resource": {
+				"resourceType": "Patient",
+				"id": *id*,
+				...
+			}
+		},
+		{
+			"resource": {
+				"resourceType": "Condition",
+				"id": *id*,
+				...
+			}
+		},
+		{
+			"resource": {
+				"resourceType": "Immunization",
+				"id": *id*,
+				...
+			}
+		},
+		{
+			"resource": {
+				"resourceType": "Encounter",
+				"id": *id*,
+				...
+			}
+		}]
+}
+```
 For more information on the FHIR specifications, please visit these links
 
  - [FHIR Parameters](https://www.hl7.org/fhir/parameters.html)
