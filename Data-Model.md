@@ -1,27 +1,173 @@
-## Clinical Trial Data Model:
-* name: string - the simple name of the trial; should be unique and meaningful
-* description: string - human readable description of the trial
-* source: string - http link for the trial (to provide to the patient)
-* library: string - the name of a CQL library that this trial will reference. In most cases this will likely be the mCODE_Libray.cql
-* criteria: list<Criteria> - list of prerequisite criteria that a patient should have, in terms of mCODE/FHIR data, in order for the patient to be eligible for the current trial
-## Criteria Data Model:
-* elementName: string - friendly name of the mCODE/FHIR element in question
-* expected: string - friendly name of the expected value for the patient to have
-* cql: string - CQL string to fetch data from the patient
-* type: string – ‘inclusion’ or ‘exclusion’ are the possible values
-## CriteriaEvaluation Data Model:
-* elementName: string - friendly name of the mCODE element in question
-* expected: string - friendly name of the expected value for the patient to have
-* type: string – ‘inclusion’ or ‘exclusion’ are the possible values
-* match: boolean (T, F, or null)
-* * null means the data from the patient does not exist
-## ClinicalTrialResult Data Model:
-* name: string - the simple name of the trial; should be unique and meaningful
-* description: string – human readable description of the trial
-* source: string - http link for the trial (to provide to the patient)
-* criteria: list<CriteriaEvaluation> - list of evaluated criteria that a patient should have, in terms of mCODE/FHIR data, in order for the patient to be eligible for the current trial
-* result: string – possible values : ‘eligible’, ‘ineligible’, ‘potentially eligible’ 
-## PatientTrialMatchResult Data Model:
-* name: string - patient name to be displayed
-* patientId: int - unique patient identifier from the patient data source (FHIR server)
-* matchResult: list <ClinicalTrialResult> -  list of all the clinical trials that have been evaluated with the patient mCODE/FHIR data, along with that trials match results and evaluated eligibility criteria
+## Data Flow
+
+The data provided comes from a FHIR server and put into a collection bundle along with a set of FHIR Parameters that come from user input. 
+
+### FHIR Bundle
+
+Here is an example of the format of the FHIR Bundle that is provided to the service for creation of the clinical trial matching API request. 
+
+ - Bundle
+	 - type: "collection"
+	 - entry
+		 - resource
+			 - resourceType: "Parameters"
+			 - parameter
+				 - name: "zipCode"
+				 - valueString: *zipcode*
+			 - parameter
+				 - name: "travelRadius"
+				 - valueString: *travelRadius*
+			 - parameter
+				 - name: "phase"
+				 - valueString: *phase*
+			 - parameter
+				 - name: "recruitmentStatus"
+				 - valueString: *recruitmentStatus*
+	 - entry
+		 - resource
+			 - resourceType: "Patient"
+	 - entry
+		 - resource
+			 - resourceType: "Condition"
+	 - entry
+		 - resource
+			 - resourceType: "Immunization"
+	 - entry
+		 - resource
+			 - resourceType: "Encounter"
+
+For more information on the FHIR specifications, please visit these links
+
+ - [FHIR Parameters](https://www.hl7.org/fhir/parameters.html)
+ - [FHIR Patient](https://www.hl7.org/fhir/patient.html)
+ - [FHIR Condition](https://www.hl7.org/fhir/condition.html)
+ - [FHIR Immunization](https://www.hl7.org/fhir/immunization.html)
+ - [FHIR Encounter](https://www.hl7.org/fhir/encounter.html)
+ -  [mCODE](http://hl7.org/fhir/us/mcode/)
+
+### FHIR ResearchStudy
+
+Once the data has been pulled from the FHIR Bundle and sent to the trial matching service, the results need to be converted into a FHIR searchset bundle before being return the to the engine. Here is an example of the structure of the searchset bundle
+
+ - Bundle
+	 - type: "searchset"
+	 - entry
+		 - resource
+			 - resourceType: "ResearchStudy"
+			 - id: *1*
+			 - title: *title*
+			 - status: *status*
+			 - identifier
+				 - system: *system*
+				 - value: *nct-id*
+				 - use: *official*
+			 - phase
+				 - coding
+					 - system: *system*
+					 - code: *code*
+					 - display: *display*
+				 - text: *phase*
+			 - category
+				 - text: *category*
+			 - objective
+				 - name: *name*
+			 - condition
+				 - text: *condition1*
+			 - condition
+				 - text: *condition2*
+			 - keyword
+				 - text: *keyword1*
+			 - keyword
+				 - text: *keyword2*
+			 - contact
+				 - name: *contactName*
+				 - telecom
+					 - system: *phone*
+					 - value: *phoneNumber*
+					 - use: *work*
+				 - telecom
+					 - system: *email*
+					 - value: *emailAddress*
+					 - use: *work*
+			 - location
+				 - text: *location1*
+			 - location 
+				 - text: *location2*
+			 - sponsor
+				 - reference: *#org0*
+				 - type: "Organization"
+			 - principalInvestigator
+				 - reference: *#practitioner0*
+				 - type: "Practitioner"
+			 - site
+				 - reference: *#location0-0*
+				 - type: "Location"
+			 - site
+				 - reference: *#location0-1*
+				 - type: "Location"
+			 - enrollment:
+				 - reference: *#group0*
+				 - type: "Group"
+				 - display: *inclusion/exclusion criteria*
+			 - 
+			 - description: *description*
+			 - arm
+				 - name: *name*
+				 - type
+					 - text: *type*
+				 - description: *description*
+			 - arm 
+				 - name: *name*
+				 - type
+					 - text: *type*
+				 - description: *description*
+			 - contained
+				 - resourceType: "Group"
+				 - id: *group0*
+				 - type: *person*
+				 - actual: *false*
+			 - contained
+				 - resourceType: "Organization"
+				 -	id: *org0*
+				 -	name: *name*
+			 -	contained
+				 -	resourceType: "Practitioner"
+				 -	id: *practitioner0*
+				 -	name
+					 -	use: *official*
+					 -	text: *name*
+			 -	contained
+				 -	resourceType: "Location"
+				 -	id: *location0-0*
+				 -	name: *name*
+				 -	telecom
+					 -	system: "email"
+					 -	value: *email*
+					 -	use: "work"
+				 -	telecom
+					 -	system: "phone"
+					 -	value: *phoneNumber*
+					 -	use: "work"
+				 -	position
+					 -	latitude: *latitude*
+					 -	longitude: *longitude*
+			 -	contained
+				 -	resourceType: "Location"
+				 -	id: *location0-1*
+				 - name: *name*
+				 - position
+					 - latitude: *latitude*
+					 - longitude: *longitude*
+		 - search
+			 - mode: *match*
+			 - score: *score*
+	 - entry
+		 - resource
+			 - resourceType: *ResearchStudy*
+			 - id: *2*
+			 - ...
+
+For more information on the FHIR ResearchStudy and the bundle, visit the FHIR documentation
+
+ - [ResearchStudy](https://www.hl7.org/fhir/researchstudy.html)
+ - [Bundle](https://www.hl7.org/fhir/bundle.html)
