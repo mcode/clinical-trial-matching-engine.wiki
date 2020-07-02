@@ -181,7 +181,7 @@ Once the data has been pulled from the FHIR Bundle and sent to the trial matchin
 						"display": "inclusion/exclusion criteria"
 					}
 				],
-				"description": "description"
+				"description": "description",
 				"arm": [
 					{
 						"name": "arm1",
