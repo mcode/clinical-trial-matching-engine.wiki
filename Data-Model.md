@@ -17,19 +17,19 @@ Here is an example of the format of the FHIR Bundle that is provided to the serv
 				 "parameter": [
 					{
 						"name": "zipCode",
-						"valueString": *zipcode*
+						"valueString": "00000"
 					},
 					{
 						 "name": "travelRadius",
-						 "valueString": *travelRadius*
+						 "valueString": "10"
 					},
 					{
 						 "name": "phase",
-						 "valueString": *phase*
+						 "valueString": "any"
 					},
 					{
 						 "name": "recruitmentStatus",
-						 "valueString": *recruitmentStatus*
+						 "valueString": "all"
 					}
 				]
 			}
@@ -37,33 +37,34 @@ Here is an example of the format of the FHIR Bundle that is provided to the serv
 		{
 			"resource": {
 				"resourceType": "Patient",
-				"id": *id*,
+				"id": "id1",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Condition",
-				"id": *id*,
+				"id": "id2",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Immunization",
-				"id": *id*,
+				"id": "id3",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Encounter",
-				"id": *id*,
+				"id": "id4",
 				...
 			}
 		}]
 }
 ```
+
 For more information on the FHIR specifications, please visit these links
 
  - [FHIR Parameters](https://www.hl7.org/fhir/parameters.html)
@@ -77,124 +78,198 @@ For more information on the FHIR specifications, please visit these links
 
 Once the data has been pulled from the FHIR Bundle and sent to the trial matching service, the results need to be converted into a FHIR searchset bundle before being return the to the engine. Here is an example of the structure of the searchset bundle
 
- - Bundle
-	 - type: "searchset"
-	 - entry
-		 - resource
-			 - resourceType: "ResearchStudy"
-			 - id: *1*
-			 - title: *title*
-			 - status: *status*
-			 - identifier
-				 - system: *system*
-				 - value: *nct-id*
-				 - use: *official*
-			 - phase
-				 - coding
-					 - system: *system*
-					 - code: *code*
-					 - display: *display*
-				 - text: *phase*
-			 - category
-				 - text: *category*
-			 - objective
-				 - name: *name*
-			 - condition
-				 - text: *condition1*
-			 - condition
-				 - text: *condition2*
-			 - keyword
-				 - text: *keyword1*
-			 - keyword
-				 - text: *keyword2*
-			 - contact
-				 - name: *contactName*
-				 - telecom
-					 - system: *phone*
-					 - value: *phoneNumber*
-					 - use: *work*
-				 - telecom
-					 - system: *email*
-					 - value: *emailAddress*
-					 - use: *work*
-			 - location
-				 - text: *location1*
-			 - location 
-				 - text: *location2*
-			 - sponsor
-				 - reference: *#org0*
-				 - type: "Organization"
-			 - principalInvestigator
-				 - reference: *#practitioner0*
-				 - type: "Practitioner"
-			 - site
-				 - reference: *#location0-0*
-				 - type: "Location"
-			 - site
-				 - reference: *#location0-1*
-				 - type: "Location"
-			 - enrollment:
-				 - reference: *#group0*
-				 - type: "Group"
-				 - display: *inclusion/exclusion criteria*
-			 - 
-			 - description: *description*
-			 - arm
-				 - name: *name*
-				 - type
-					 - text: *type*
-				 - description: *description*
-			 - arm 
-				 - name: *name*
-				 - type
-					 - text: *type*
-				 - description: *description*
-			 - contained
-				 - resourceType: "Group"
-				 - id: *group0*
-				 - type: *person*
-				 - actual: *false*
-			 - contained
-				 - resourceType: "Organization"
-				 -	id: *org0*
-				 -	name: *name*
-			 -	contained
-				 -	resourceType: "Practitioner"
-				 -	id: *practitioner0*
-				 -	name
-					 -	use: *official*
-					 -	text: *name*
-			 -	contained
-				 -	resourceType: "Location"
-				 -	id: *location0-0*
-				 -	name: *name*
-				 -	telecom
-					 -	system: "email"
-					 -	value: *email*
-					 -	use: "work"
-				 -	telecom
-					 -	system: "phone"
-					 -	value: *phoneNumber*
-					 -	use: "work"
-				 -	position
-					 -	latitude: *latitude*
-					 -	longitude: *longitude*
-			 -	contained
-				 -	resourceType: "Location"
-				 -	id: *location0-1*
-				 - name: *name*
-				 - position
-					 - latitude: *latitude*
-					 - longitude: *longitude*
-		 - search
-			 - mode: *match*
-			 - score: *score*
-	 - entry
-		 - resource
-			 - resourceType: *ResearchStudy*
-			 - id: *2*
-			 - ...
-
+```json
+{
+	 "resourceType": "Bundle",
+	 "type": "searchset",
+	 "entry": [
+		 {
+			 "resource": {
+				 "resourceType": "ResearchStudy",
+				 "id": "1",
+				 "title": "title",
+				 "status": "status",
+				 "identifier": [
+					{
+					 "system": "system-url",
+					 "value": "nct-id",
+					 "use": "official"
+					}],
+				 "phase": {
+					 "coding": [
+						{
+							"system": "system-url",
+							"code": "phase-code",
+							"display": "phase code"
+						}
+					 ],
+					 "text": "phase code"
+				},
+				"category": [
+					{
+						"text": "category"
+					}
+				],
+				"objective": [
+					{
+						"name": "objective"
+					}
+				],
+				"condition": [
+					{
+						"text": "condition1"
+					},
+					{
+						"text": "condition2"
+					}
+				],
+				"keyword": [
+					{
+						"text": "keyword1"
+					},
+					{
+						"text": "keyword2"
+					}
+				],
+				"contact": [
+					{
+						"name": "contactName",
+						"telecom": [
+							{
+								 "system": "phone",
+								 "value": "111-111-1111",
+								 "use": "work"
+							},
+							{
+								"system": "email",
+								"value": "email@email.org",
+								"use": "work"
+							}
+						]
+					}
+				],
+				"location": [
+					{
+						"text": "location1"
+					},
+					{
+						"text": "location2"
+					}
+				],
+				"sponsor": {
+					"reference": "#org0",
+					"type": "Organization"
+				},
+				"principalInvestigator": {
+					"reference": "#practitioner0",
+					"type": "Practitioner"
+				},
+				"site": [
+					{
+						"reference": "#location0-0",
+						"type": "Location"
+					},
+					{
+						"reference": "#location0-1",
+						"type": "Location"
+					}
+				],
+				"enrollment": [
+					{
+						"reference": "#group0",
+						"type": "Group",
+						"display": "inclusion/exclusion criteria"
+					}
+				],
+				"description": "description"
+				"arm": [
+					{
+						"name": "arm1",
+						"type": {
+							"text": "type"
+						},
+						"description": "description"
+					},
+					{
+						"name": "arm2",
+						"type": {
+							"text": "type"
+						},
+						"description": "description"
+					}
+				],
+				"contained": [
+					{	
+						"resourceType": "Group",
+						"id": "group0",
+						"type": "person",
+						"actual": false
+					},
+					{
+						"resourceType": "Organization",
+						"id": "org0",
+						"name": "orgName"
+					},
+					{
+						"resourceType": "Practitioner",
+						"id": "practitioner0",
+						"name": [
+							{
+								"use": "official",
+								"text": "practitionerName"
+							}
+						]
+					},
+					{
+						"resourceType": "Location",
+						"id": "location0-0",
+						"name": "locationName1",
+						"telecom": [
+							{
+								 "system": "email",
+								 "value": "email@email.org",
+								 "use": "work"
+							},
+							{
+								"system": "phone",
+								"value": "111-111-1111",
+								"use": "work"
+							}
+						],
+						"position": 
+							{
+								"latitude": 40.000000,
+								"longitude": -70.000000
+							}
+					},
+					{
+						"resourceType": "Location",
+						"id": "location0-1",
+						"name": "locationName2",
+						"position": 
+							{
+								"latitude": 41.000000,
+								"longitude": -71.000000
+							}
+					}
+				]
+			},
+			"search": 
+				{
+					"mode": "match",
+					"score": 1
+				}
+			},
+			{
+			"resource": {
+				"resourceType": "ResearchStudy",
+				"id": "2",
+				...
+			}
+		],
+		"total": 2
+	}
+```
 For more information on the FHIR ResearchStudy and the bundle, visit the FHIR documentation
 
  - [ResearchStudy](https://www.hl7.org/fhir/researchstudy.html)
