@@ -266,9 +266,10 @@ Once the data has been pulled from the FHIR Bundle and sent to the trial matchin
 				"id": "2",
 				...
 			}
-		],
-		"total": 2
-	}
+                }
+	],
+	"total": 2
+}
 ```
 For more information on the FHIR ResearchStudy and the bundle, visit the FHIR documentation
 
