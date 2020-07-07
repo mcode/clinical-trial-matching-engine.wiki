@@ -37,28 +37,28 @@ Here is an example of the format of the FHIR Bundle that is provided to the serv
 		{
 			"resource": {
 				"resourceType": "Patient",
-				"id": "id1",
+				"id": "1",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Condition",
-				"id": "id2",
+				"id": "2",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Immunization",
-				"id": "id3",
+				"id": "3",
 				...
 			}
 		},
 		{
 			"resource": {
 				"resourceType": "Encounter",
-				"id": "id4",
+				"id": "4",
 				...
 			}
 		}]
@@ -87,32 +87,32 @@ Once the data has been pulled from the FHIR Bundle and sent to the trial matchin
 			 "resource": {
 				 "resourceType": "ResearchStudy",
 				 "id": "1",
-				 "title": "title",
-				 "status": "status",
+				 "title": "Study Title",
+				 "status": "active", // required
 				 "identifier": [
 					{
-					 "system": "system-url",
-					 "value": "nct-id",
+					 "system": "http://clinicaltrials.gov",
+					 "value": "NCT00000000",
 					 "use": "official"
 					}],
 				 "phase": {
 					 "coding": [
 						{
-							"system": "system-url",
-							"code": "phase-code",
-							"display": "phase code"
+							"system": "http://terminology.hl7.org/CodeSystem/research-study-phase",
+							"code": "phase-2",
+							"display": "Phase 2"
 						}
 					 ],
-					 "text": "phase code"
+					 "text": "Phase 2"
 				},
 				"category": [
 					{
-						"text": "category"
+						"text": "Observational"
 					}
 				],
 				"objective": [
 					{
-						"name": "objective"
+						"name": "objective of trial"
 					}
 				],
 				"condition": [
@@ -181,7 +181,7 @@ Once the data has been pulled from the FHIR Bundle and sent to the trial matchin
 						"display": "inclusion/exclusion criteria"
 					}
 				],
-				"description": "description",
+				"description": "description of trial",
 				"arm": [
 					{
 						"name": "arm1",
